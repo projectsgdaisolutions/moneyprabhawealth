@@ -3002,7 +3002,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onUpdateConfig({
                       ...config,
                       businessAddress: e.target.value,
-                      officeCity: e.target.value,
                     })
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-sm text-[#10233E]"
@@ -3135,7 +3134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 adminPasscode={config.adminPasscode}
                 onChangePasscode={(newPass) => onUpdateConfig({ ...config, adminPasscode: newPass })}
                 darkMode={darkMode}
-                activeSubView={settingsSubView === 'stats' ? 'all' : settingsSubView}
+                activeSubView={settingsSubView}
               />
             )}
             {(settingsSubView === 'stats' || settingsSubView === 'all') && (

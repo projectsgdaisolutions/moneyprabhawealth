@@ -1,4 +1,4 @@
-import type { TopicPageContent } from './topicPagesData';
+import type { TopicPageContent } from '../types/topicPages';
 
 export const EXTENDED_TOPIC_PAGES: Record<string, TopicPageContent> = {
   // =========================================================================

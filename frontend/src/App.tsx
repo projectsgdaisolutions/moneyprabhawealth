@@ -456,6 +456,11 @@ export default function App() {
     );
   });
 
+  const [bookCallPageOpen, setBookCallPageOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hash === '#book-a-call';
+  });
+
   useEffect(() => {
     const syncRoute = () => {
       const path = window.location.pathname.replace(/\/+$/, '');
@@ -851,10 +856,6 @@ export default function App() {
   // BESHAK-STYLE 3-STEP CONSULTATION BOOKING MODAL + STICKY BAR
   // =========================================================================
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookCallPageOpen, setBookCallPageOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.location.hash === '#book-a-call';
-  });
   const [calculatorBookingSummary, setCalculatorBookingSummary] = useState<string | undefined>(
     undefined
   );
@@ -900,6 +901,38 @@ export default function App() {
     setBookingOpen(false);
     setBookingPreselectedCategory(undefined);
   }, []);
+
+  // Sync partial lead to PHP backend in background
+  const syncPartialToBackend = useCallback(
+    (payload: {
+      draftId?: string;
+      category: ConsultationCategory;
+      preferredLanguages?: string[];
+      fullName?: string;
+      countryCode?: string;
+      mobile?: string;
+      email?: string;
+      city?: string;
+      notes?: string;
+    }, id?: string) => {
+      if (!id) return;
+      const topicLabel =
+        payload.category === 'SIP' ? 'Investment/SIP' : `${payload.category} Insurance`;
+      void savePartialLeadApi({
+        draftId: id,
+        source: 'Consultation Booking',
+        fullName: payload.fullName,
+        countryCode: payload.countryCode,
+        mobile: payload.mobile,
+        email: payload.email,
+        serviceInterest: topicLabel,
+        preferredLanguages: payload.preferredLanguages,
+        city: payload.city,
+        notes: payload.notes,
+      }).catch(() => {});
+    },
+    []
+  );
 
   const handleSavePartialLead = useCallback(
     (payload: {
@@ -961,38 +994,6 @@ export default function App() {
       return id;
     },
     [syncPartialToBackend]
-  );
-
-  // Sync partial lead to PHP backend in background
-  const syncPartialToBackend = useCallback(
-    (payload: {
-      draftId?: string;
-      category: ConsultationCategory;
-      preferredLanguages?: string[];
-      fullName?: string;
-      countryCode?: string;
-      mobile?: string;
-      email?: string;
-      city?: string;
-      notes?: string;
-    }, id?: string) => {
-      if (!id) return;
-      const topicLabel =
-        payload.category === 'SIP' ? 'Investment/SIP' : `${payload.category} Insurance`;
-      void savePartialLeadApi({
-        draftId: id,
-        source: 'Consultation Booking',
-        fullName: payload.fullName,
-        countryCode: payload.countryCode,
-        mobile: payload.mobile,
-        email: payload.email,
-        serviceInterest: topicLabel,
-        preferredLanguages: payload.preferredLanguages,
-        city: payload.city,
-        notes: payload.notes,
-      }).catch(() => {});
-    },
-    []
   );
 
   const handleConfirmBeshakBooking = useCallback(
@@ -4054,11 +4055,11 @@ export default function App() {
             <div className="mt-6 flex items-center gap-3">
               <button
                 onClick={() => {
-                  const cat =
+                  const cat: ConsultationCategory =
                     activeInsightArticle.category === 'Term Insurance'
                       ? 'Term'
                       : activeInsightArticle.category === 'SIP & Planning'
-                      ? 'Investment/SIP'
+                      ? 'SIP'
                       : 'Health';
                   setActiveInsightArticle(null);
                   openBookingModal(cat);
